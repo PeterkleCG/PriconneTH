@@ -488,6 +488,11 @@
 ヤマト（クリスマス）=Yamato (Holiday);XYamato;Holiday;Christmas;Xmas;ยามาโตะ (คริสต์มาส)
 フブキ（クリスマス）=Fubuki (Holiday);XFubuki;Holiday;Christmas;Xmas;ฟุบุกิ (คริสต์มาส)
 ワカナ（クリスマス）=Wakana (Holiday);XWakana;Holiday;Christmas;Xmas;วาคานะ (คริสต์มาส)
+イロハ（クリスマス）=Iroha;Alces;อิโรฮะ (คริสต์มาส)
+ルイズマリー（クリスマス）=Louise Marie;Marie;Atelier;Alces;หลุยส์แมรี่ (คริสต์มาส)
+ソノ（クリスマス）=Sono;Atelier;Alces;โซโนะ (คริสต์มาส)
+
+
 
 ヒヨリ（ニューイヤー）=Hiyori (New Year);NyHiyori;New Year;Kimono;ฮิโยริ (ปีใหม่)
 ユイ（ニューイヤー）=Yui (New Year);NyYui;Nyui;New Year;Kimono;ยุย (ปีใหม่)
