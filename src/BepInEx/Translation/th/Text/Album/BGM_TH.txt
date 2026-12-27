@@ -1,7 +1,7 @@
 [FF7C4E,D62146]BGMを設定しなかった場合や、設定後に外した場合は\n次にアプリを起動した際にデータが削除されます。[-]=[FF7C4E,D62146]หากไมไดตั้งคา BGM หรือยกเลิกหลังตั้งคาไว\nขอมูลจะถูกลบเมื่อเปดแอปครั้งถัดไป\n[-]
 フェアリーテイルは\n夢の中=Fairy Tale wa\nYume no Naka
 わくわくSUMMER\nTIME！=Waku Waku SUMMER\nTIME!
-ランドソル一期一会=Landosol Ichigo Ichie
+ランドソル一期一会=แลนด์โซล หนึ่งพบพาน
 もっと！ふたりの\nパ～ティ～ナイト=Motto! Futari no\nPa~ti~ Night
 放課後エデュケー\nション=Houkago Educa\ntion
 ネバールーズアゲイ\nン=Never Lose Agai\nn
