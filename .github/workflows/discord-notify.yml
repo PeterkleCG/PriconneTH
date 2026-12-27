@@ -1,0 +1,43 @@
+name: Discord notify
+
+# ประกาศ Release ลง Discord - release.yml เรียกให้เองหลังอัปโหลดไฟล์ครบ
+# กด Run workflow เองได้: ใส่ dry_run เพื่อดูข้อความก่อน หรือใช้ส่งซ้ำถ้าส่งไม่สำเร็จ
+on:
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        required: true
+    secrets:
+      DISCORD_WEBHOOK:
+        required: false
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag ที่จะประกาศ (เว้นว่าง = เวอร์ชันล่าสุด)'
+        type: string
+        required: false
+      dry_run:
+        description: 'ดูข้อความใน log เฉยๆ ไม่ส่งจริง'
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: .github
+
+      - name: Send to Discord
+        env:
+          TAG: ${{ inputs.tag }}
+          DRY_RUN: ${{ inputs.dry_run && '1' || '' }}
+          GH_TOKEN: ${{ github.token }}
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+          DISCORD_ROLE_ID: ${{ vars.DISCORD_ROLE_ID }}
+        run: node .github/scripts/discord-release.js

@@ -1,7 +1,8 @@
 name: Release
 
 # Push a tag like v2.0.1 to package the patch (.zip) + bundle the installer (.exe)
-# and publish a GitHub release. Release notes come from release-notes/<tag>.md.
+# and publish a GitHub release, then attach the Lite patch and announce on Discord.
+# Release notes: release-notes/<tag>.md > text already typed on the GitHub release > auto-generated.
 on:
   push:
     tags:
@@ -49,27 +50,26 @@ jobs:
           fi
 
       - name: Build release notes
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          VER="${GITHUB_REF_NAME#v}"
-          if [ -f "release-notes/${GITHUB_REF_NAME}.md" ]; then
-            cp "release-notes/${GITHUB_REF_NAME}.md" RELEASE_BODY.md
+          TAG="${GITHUB_REF_NAME}"
+          if [ -f "release-notes/${TAG}.md" ]; then
+            cp "release-notes/${TAG}.md" RELEASE_BODY.md
           else
-            # no notes file -> clean Thai placeholder + compare link (NOT a raw English commit-dump).
-            # Detailed per-version notes come from release-notes/<tag>.md — write it before tagging.
-            echo "::warning::release-notes/${GITHUB_REF_NAME}.md missing — using generic Thai body. Write the notes file + re-run / PATCH the release."
-            PREV=$(git describe --tags --abbrev=0 "${GITHUB_REF_NAME}^" 2>/dev/null || echo "")
-            {
-              echo "V${VER}"
-              echo "Changelog"
-              echo ""
-              echo "• อัปเดตคำแปลและการแก้ไขต่าง ๆ"
-              if [ -n "$PREV" ]; then
-                echo ""
-                echo "Full Changelog: [${PREV}...${GITHUB_REF_NAME}](https://github.com/${GITHUB_REPOSITORY}/compare/${PREV}...${GITHUB_REF_NAME})"
-              fi
-            } > RELEASE_BODY.md
+            gh release view "$TAG" --json body --jq .body > RELEASE_BODY.md 2>/dev/null || true
+            # ว่าง หรือมีแค่บรรทัด Full Changelog ที่ GitHub ใส่ให้ = ยังไม่ได้เขียน
+            if ! grep -vi 'full changelog' RELEASE_BODY.md | grep -q '[^[:space:]]'; then
+              PREV=$(git describe --tags --abbrev=0 --match 'v*' "${TAG}^" 2>/dev/null || echo "")
+              node .github/scripts/gen-notes.js "$TAG" $PREV > RELEASE_BODY.md
+            fi
           fi
           echo "----- release body -----"; cat RELEASE_BODY.md
+
+      - name: Remove old Lite asset (only on a re-run)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release delete-asset "$GITHUB_REF_NAME" "PriconneTH-Lite.V${GITHUB_REF_NAME#v}.zip" --yes 2>/dev/null || true
 
       - name: Publish release
         uses: softprops/action-gh-release@v3
@@ -82,3 +82,19 @@ jobs:
 
       # NOTE: Version.txt (default-branch display) + CHANGELOG.md are synced by a
       # separate workflow — .github/workflows/version-sync.yml — on the same tag.
+
+  lite:
+    needs: release
+    uses: ./.github/workflows/lite.yml
+    with:
+      tag: ${{ github.ref_name }}
+
+  # ประกาศหลังไฟล์ครบ ถ้าทำ Lite ไม่สำเร็จก็ยังประกาศตัวเต็มตามปกติ
+  discord:
+    needs: [release, lite]
+    if: ${{ !cancelled() && needs.release.result == 'success' }}
+    uses: ./.github/workflows/discord-notify.yml
+    with:
+      tag: ${{ github.ref_name }}
+    secrets:
+      DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
